@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Belotons!">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0B3D2E">
+<title>Belotons!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --felt:#0B3D2E; --felt-dark:#072A1F; --felt-light:#134934;
+    --cream:#F8F2E3; --cream-dim:#ECE2C7; --paper:#FFFDF8;
+    --gold:#D4A24C; --gold-light:#E9C988; --gold-dark:#A87B2F;
+    --ink:#1B2620; --red:#B5402F; --muted:#8C8474;
+    --success:#3E8E5B; --danger:#B5402F;
+    --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;background:var(--felt);}
+  body{
+    font-family:'Nunito Sans',-apple-system,sans-serif;
+    color:var(--ink);
+    overscroll-behavior:none;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{
+    display:flex; flex-direction:column; height:100vh; height:100dvh;
+    background:radial-gradient(ellipse at top, var(--felt-light) 0%, var(--felt) 55%, var(--felt-dark) 100%);
+  }
+  .topbar{
+    flex:0 0 auto;
+    padding:calc(env(safe-area-inset-top,0px) + 14px) 18px 12px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .logo{
+    font-family:'Baloo 2',cursive; font-weight:800; font-size:22px; color:var(--gold-light);
+    letter-spacing:0.5px; display:flex; align-items:center; gap:6px;
+  }
+  .logo .suit{color:var(--gold); font-size:18px;}
+  .topbar-action{
+    background:rgba(255,255,255,.08); border:none; color:var(--cream-dim);
+    font-size:13px; padding:7px 12px; border-radius:20px; font-weight:700;
+    font-family:'Nunito Sans'; display:flex; align-items:center; gap:5px;
+  }
+  .topbar-action:active{background:rgba(255,255,255,.18);}
+  main{flex:1 1 auto; overflow-y:auto; padding:4px 16px 24px; -webkit-overflow-scrolling:touch;}
+  .bottomnav{
+    flex:0 0 auto; display:flex; background:var(--felt-dark);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    border-top:1px solid rgba(255,255,255,.07);
+  }
+  .navbtn{
+    flex:1; background:none; border:none; padding:10px 0 8px; display:flex; flex-direction:column;
+    align-items:center; gap:3px; color:rgba(248,242,227,.45); font-family:'Nunito Sans'; font-weight:700; font-size:11.5px;
+  }
+  .navbtn .ic{font-size:20px;}
+  .navbtn.active{color:var(--gold-light);}
+
+  /* ---- cards / sections ---- */
+  .card{
+    background:var(--paper); border-radius:var(--radius); padding:18px 16px;
+    margin-bottom:14px; box-shadow:0 6px 18px rgba(0,0,0,.18);
+  }
+  .section-title{
+    font-family:'Baloo 2'; font-weight:700; font-size:17px; color:var(--felt); margin:0 0 12px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .hint{color:var(--muted); font-size:13px; line-height:1.4; margin:0 0 14px;}
+
+  /* ---- setup screen ---- */
+  .name-row{display:flex; gap:8px; margin-bottom:12px;}
+  input[type=text], input[type=number]{
+    flex:1; border:2px solid var(--cream-dim); border-radius:14px; padding:12px 14px;
+    font-size:16px; font-family:'Nunito Sans'; font-weight:700; color:var(--ink); background:var(--cream);
+  }
+  input[type=text]:focus, input[type=number]:focus{outline:none; border-color:var(--gold);}
+  .btn{
+    border:none; border-radius:14px; padding:12px 18px; font-family:'Baloo 2'; font-weight:700;
+    font-size:15px; cursor:pointer;
+  }
+  .btn:active{transform:scale(.96);}
+  .btn-gold{background:var(--gold); color:var(--felt-dark);}
+  .btn-gold:disabled{background:#D9D2C0; color:#A39E8C;}
+  .btn-outline{background:none; border:2px solid var(--cream-dim); color:var(--felt);}
+  .btn-danger{background:none; color:var(--danger); font-weight:800; text-decoration:underline;}
+  .btn-block{width:100%; padding:14px; font-size:16px;}
+  .chip-list{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;}
+  .chip{
+    background:var(--felt); color:var(--cream); padding:8px 10px 8px 14px; border-radius:20px;
+    font-weight:700; font-size:14px; display:flex; align-items:center; gap:8px;
+  }
+  .chip button{background:rgba(255,255,255,.18); border:none; color:var(--cream); width:20px;height:20px;
+    border-radius:50%; font-size:13px; line-height:1; cursor:pointer;}
+  .suggest-label{font-size:12px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin:6px 0 8px;}
+  .suggest-chip{
+    background:var(--cream); border:2px dashed var(--gold-dark); color:var(--felt);
+    padding:7px 13px; border-radius:18px; font-weight:700; font-size:13.5px; margin:0 6px 6px 0;
+  }
+
+  /* ---- scoreboard ---- */
+  .scoreboard{display:flex; gap:10px; overflow-x:auto; padding:6px 2px 14px; margin:0 -2px 4px;}
+  .pchip{flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:5px; width:64px;}
+  .dial{width:50px;height:50px; border-radius:50%; position:relative; display:flex; align-items:center; justify-content:center;}
+  .dial::after{content:''; position:absolute; inset:6px; background:var(--felt-dark); border-radius:50%;}
+  .dial span{position:relative; z-index:2; font-family:'Baloo 2'; font-weight:800; color:var(--cream); font-size:16px;}
+  .pname{font-size:11.5px; font-weight:700; color:var(--cream-dim); text-align:center; line-height:1.2; max-width:64px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .rankbadge{width:50px;height:50px;border-radius:50%; background:var(--gold); display:flex; align-items:center; justify-content:center; font-family:'Baloo 2'; font-weight:800; color:var(--felt-dark); font-size:13px; flex-direction:column;}
+  .rankbadge.r1{background:linear-gradient(145deg,#F3D58A,#C9971F);}
+  .rankbadge.r2{background:linear-gradient(145deg,#E4E4E4,#A9A9A9); color:var(--felt-dark);}
+  .rankbadge.r3{background:linear-gradient(145deg,#E3B08A,#B07A4A); color:var(--paper);}
+
+  /* ---- round form ---- */
+  .pillrow{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;}
+  .pill{
+    background:var(--cream); border:2px solid var(--cream-dim); color:var(--ink);
+    padding:10px 16px; border-radius:14px; font-weight:700; font-family:'Nunito Sans'; font-size:14.5px;
+  }
+  .pill.sel{background:var(--felt); border-color:var(--felt); color:var(--cream);}
+  .pill.num{padding:10px 0; width:42px; text-align:center;}
+  .suitgrid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;}
+  .suitbtn{
+    background:var(--cream); border:2px solid var(--cream-dim); border-radius:14px; padding:12px 0;
+    display:flex; flex-direction:column; align-items:center; gap:2px; font-family:'Nunito Sans'; font-weight:700; font-size:12.5px; color:var(--ink);
+  }
+  .suitbtn .sym{font-size:28px; line-height:1;}
+  .suitbtn.sel{border-color:var(--gold); background:var(--cream-dim); box-shadow:0 0 0 3px rgba(212,162,76,.35) inset;}
+  .suit-ink{color:#222;} .suit-red{color:var(--red);}
+  .field-label{font-weight:800; font-size:13.5px; color:var(--felt); text-transform:uppercase; letter-spacing:.4px; margin:0 0 8px;}
+  .num-stepper{display:flex; align-items:center; gap:10px; margin-bottom:16px;}
+  .num-stepper button{
+    width:40px;height:40px; border-radius:12px; border:none; background:var(--cream-dim); color:var(--felt);
+    font-size:19px; font-weight:800;
+  }
+  .num-stepper input{text-align:center; max-width:90px;}
+  .preview-badge{
+    text-align:center; padding:10px; border-radius:14px; font-family:'Baloo 2'; font-weight:700; font-size:14px; margin-bottom:16px;
+    background:var(--cream-dim); color:var(--muted);
+  }
+  .preview-badge.ok{background:#E1F0E5; color:var(--success);}
+  .preview-badge.ko{background:#F6E3E0; color:var(--danger);}
+  .history-toggle{
+    background:none; border:none; color:var(--felt); font-weight:800; font-size:13.5px; padding:6px 0;
+    display:flex; align-items:center; gap:5px; width:100%; text-align:left;
+  }
+  .round-row{display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--cream-dim); font-size:13px;}
+  .round-row:last-child{border-bottom:none;}
+  .round-tag{font-weight:800; color:var(--felt);}
+  .round-detail{color:var(--muted); font-size:12px;}
+  .round-result{font-weight:800;}
+  .round-result.ok{color:var(--success);} .round-result.ko{color:var(--danger);}
+
+  /* ---- game over / podium ---- */
+  .podium{display:flex; align-items:flex-end; justify-content:center; gap:10px; margin:8px 0 20px;}
+  .podstep{display:flex; flex-direction:column; align-items:center; gap:6px;}
+  .podbar{width:74px; border-radius:10px 10px 0 0; display:flex; align-items:flex-start; justify-content:center; padding-top:8px;
+    font-family:'Baloo 2'; font-weight:800; color:var(--felt-dark); font-size:15px;}
+  .podbar.h1{height:96px; background:linear-gradient(180deg,#F3D58A,#C9971F);}
+  .podbar.h2{height:74px; background:linear-gradient(180deg,#E9E9E9,#B7B7B7);}
+  .podbar.h3{height:56px; background:linear-gradient(180deg,#E3B08A,#B07A4A); color:var(--paper);}
+  .podname{font-weight:800; font-size:13px; text-align:center; max-width:78px;}
+  .rest-rank{display:flex; justify-content:space-between; padding:9px 4px; border-bottom:1px solid var(--cream-dim); font-weight:700; font-size:14px;}
+
+  /* ---- historique ---- */
+  .hcard{background:var(--paper); border-radius:16px; padding:14px 16px; margin-bottom:10px; box-shadow:0 4px 12px rgba(0,0,0,.15);}
+  .hcard-top{display:flex; justify-content:space-between; align-items:center; cursor:pointer;}
+  .hdate{font-weight:800; color:var(--felt); font-size:14.5px;}
+  .hmeta{font-size:12px; color:var(--muted); margin-top:2px;}
+  .hbadge{font-size:11px; font-weight:800; padding:4px 9px; border-radius:10px; background:var(--cream-dim); color:var(--felt);}
+  .hbadge.live{background:#E1F0E5; color:var(--success);}
+
+  /* ---- stats ---- */
+  .segmented{display:flex; background:var(--cream-dim); border-radius:14px; padding:4px; margin-bottom:16px;}
+  .segmented button{flex:1; border:none; background:none; padding:9px 0; border-radius:11px; font-weight:800; font-size:13px; color:var(--muted); font-family:'Nunito Sans';}
+  .segmented button.active{background:var(--felt); color:var(--cream);}
+  .stat-row{display:flex; justify-content:space-between; align-items:center; padding:11px 0; border-bottom:1px solid var(--cream-dim);}
+  .stat-row:last-child{border-bottom:none;}
+  .stat-name{font-weight:800; display:flex; align-items:center; gap:8px;}
+  .stat-num{font-family:'Baloo 2'; font-weight:800; color:var(--felt); font-size:16px;}
+  .bigstat{display:flex; gap:10px; margin-bottom:16px;}
+  .bigstat .box{flex:1; background:var(--cream); border-radius:14px; padding:12px; text-align:center;}
+  .bigstat .box .n{font-family:'Baloo 2'; font-weight:800; font-size:22px; color:var(--felt);}
+  .bigstat .box .l{font-size:11px; color:var(--muted); font-weight:700;}
+  select.bigselect{width:100%; border:2px solid var(--cream-dim); border-radius:14px; padding:12px; font-weight:800; font-size:15px; background:var(--cream); color:var(--ink); margin-bottom:14px; font-family:'Nunito Sans';}
+  .barrow{margin-bottom:10px;}
+  .barrow .lbl{display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; color:var(--felt); margin-bottom:4px;}
+  .barwrap{background:var(--cream-dim); border-radius:8px; height:10px; overflow:hidden;}
+  .barfill{background:var(--gold); height:100%; border-radius:8px;}
+
+  .empty{text-align:center; padding:50px 20px; color:var(--cream-dim);}
+  .empty .ic{font-size:40px; display:block; margin-bottom:10px;}
+  .spinner{width:26px;height:26px;border-radius:50%;border:3px solid var(--cream-dim);border-top-color:var(--gold);
+    animation:spin .7s linear infinite; margin:30px auto;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .toast{
+    position:fixed; top:calc(env(safe-area-inset-top,0px) + 14px); left:16px; right:16px; z-index:50;
+    background:var(--gold); color:var(--felt-dark); padding:13px 16px; border-radius:14px; font-weight:800;
+    font-size:14px; text-align:center; box-shadow:0 6px 16px rgba(0,0,0,.3);
+    animation:slidein .25s ease;
+  }
+  @keyframes slidein{from{opacity:0; transform:translateY(-12px);} to{opacity:1; transform:translateY(0);}}
+  .fadein{animation:fadein .3s ease;}
+  @keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+
+  /* ---------------- storage helpers (localStorage + fallback mémoire) ---------------- */
+  const memStore = {};
+  function lsAvailable(){
+    try{ localStorage.setItem('__test__','1'); localStorage.removeItem('__test__'); return true; }
+    catch(e){ return false; }
+  }
+  const useLS = lsAvailable();
+  async function sGet(key){
+    try{ return useLS ? localStorage.getItem(key) : (memStore[key]||null); }catch(e){ return memStore[key]||null; }
+  }
+  async function sSet(key, value){
+    try{
+      memStore[key] = value;
+      if(useLS) localStorage.setItem(key, value);
+      return true;
+    }catch(e){ return false; }
+  }
+  async function sDelete(key){
+    try{ delete memStore[key]; if(useLS) localStorage.removeItem(key); }catch(e){}
+  }
+  async function sList(prefix){
+    try{
+      if(useLS){
+        const keys = [];
+        for(let i=0;i<localStorage.length;i++){
+          const k = localStorage.key(i);
+          if(k && k.startsWith(prefix)) keys.push(k);
+        }
+        return keys;
+      }
+      return Object.keys(memStore).filter(k=>k.startsWith(prefix));
+    }catch(e){ return Object.keys(memStore).filter(k=>k.startsWith(prefix)); }
+  }
+
+  /* ---------------- domain helpers ---------------- */
+  const SUITS = [
+    {id:'pique', symbol:'♠', label:'Pique', cls:'suit-ink'},
+    {id:'coeur', symbol:'♥', label:'Cœur', cls:'suit-red'},
+    {id:'carreau', symbol:'♦', label:'Carreau', cls:'suit-red'},
+    {id:'trefle', symbol:'♣', label:'Trèfle', cls:'suit-ink'}
+  ];
+  function genId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+  function fmtDate(iso){
+    const d = new Date(iso);
+    return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'});
+  }
+  function ordinal(n){ return n===1 ? '1er' : (n+'e'); }
+  function calcPoints(enchere){ const e=Number(enchere); if(e>=61) return 3; if(e>=51) return 2; return 1; }
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  // Pure function: derive full game state from raw players + rounds
+  function computeGameState(players, rounds){
+    const scores = {}; players.forEach(p=> scores[p.id]=6);
+    const eliminated = {}; // id -> {round, order}
+    let order = 0;
+    let activeIds = players.map(p=>p.id);
+    const log = [];
+    rounds.forEach((r, idx)=>{
+      const pts = calcPoints(r.enchere);
+      const success = Number(r.realise) >= Number(r.enchere);
+      if(success){
+        scores[r.preneurId] = Math.max(0, scores[r.preneurId] - pts);
+      } else {
+        activeIds.forEach(id=>{ if(id !== r.preneurId) scores[id] = Math.max(0, scores[id]-pts); });
+      }
+      const newlyZero = activeIds.filter(id => scores[id]===0 && !eliminated[id]);
+      if(newlyZero.length){
+        order += 1;
+        newlyZero.forEach(id=>{ eliminated[id] = {round: idx+1, order}; });
+        activeIds = activeIds.filter(id => !newlyZero.includes(id));
+      }
+      log.push({ round:r, idx, pts, success, newlyZero });
+    });
+    const finished = activeIds.length <= 1 && rounds.length > 0;
+    let ranking = null;
+    if(finished){
+      ranking = players.map(p=>{
+        if(eliminated[p.id]) return {id:p.id, name:p.name, order:eliminated[p.id].order, eliminatedRound:eliminated[p.id].round};
+        return {id:p.id, name:p.name, order: order+1, eliminatedRound:null};
+      }).sort((a,b)=>a.order-b.order);
+    }
+    return {scores, eliminated, activeIds, finished, ranking, log};
+  }
+
+  /* ---------------- app state ---------------- */
+  const state = {
+    tab: 'jouer',
+    currentGame: null,
+    setupPlayers: [],
+    suggestions: [],
+    form: {cartes:null, atout:null, donneurId:null, preneurId:null, enchere:'', realise:''},
+    expanded: new Set(),
+    toast: null,
+    statsSub: 'global',
+    statsPlayer: null,
+    periodMode: 'mois',
+    allGames: [],
+    allGamesLoaded: false,
+    loadingAll: false
+  };
+
+  function showToast(msg){
+    state.toast = msg; render();
+    clearTimeout(window.__toastT);
+    window.__toastT = setTimeout(()=>{ state.toast=null; render(); }, 2600);
+  }
+
+  /* ---------------- data loading ---------------- */
+  async function loadAllGames(force){
+    if(state.allGamesLoaded && !force) return;
+    state.loadingAll = true; render();
+    const keys = await sList('game:');
+    const games = [];
+    for(const k of keys){
+      const raw = await sGet(k);
+      if(raw){ try{ games.push(JSON.parse(raw)); }catch(e){} }
+    }
+    games.sort((a,b)=> new Date(b.date) - new Date(a.date));
+    state.allGames = games;
+    state.allGamesLoaded = true;
+    state.loadingAll = false;
+    render();
+  }
+
+  async function initApp(){
+    const curId = await sGet('current-game-id');
+    if(curId){
+      const raw = await sGet('game:'+curId);
+      if(raw){ try{ state.currentGame = JSON.parse(raw); }catch(e){} }
+    }
+    render();
+    // background suggestion preload
+    loadSuggestions();
+  }
+
+  async function loadSuggestions(){
+    const keys = await sList('game:');
+    const names = new Set();
+    for(const k of keys){
+      const raw = await sGet(k);
+      if(raw){ try{ const g = JSON.parse(raw); g.players.forEach(p=>names.add(p.name)); }catch(e){} }
+    }
+    state.suggestions = Array.from(names);
+    if(state.tab==='jouer' && !state.currentGame) render();
+  }
+
+  /* ---------------- actions ---------------- */
+  async function startGame(){
+    if(state.setupPlayers.length < 2) return;
+    const players = state.setupPlayers.map(name => ({id: genId(), name}));
+    const game = {id: genId(), date: new Date().toISOString(), players, rounds: []};
+    await sSet('game:'+game.id, JSON.stringify(game), true);
+    await sSet('current-game-id', game.id);
+    state.currentGame = game;
+    state.setupPlayers = [];
+    state.allGamesLoaded = false;
+    render();
+  }
+
+  async function validateRound(){
+    const f = state.form;
+    if(f.cartes==null || !f.atout || !f.donneurId || !f.preneurId || f.enchere==='' || f.realise==='') return;
+    const game = state.currentGame;
+    const prevState = computeGameState(game.players, game.rounds);
+    const round = {
+      cartes: f.cartes, atout: f.atout, donneurId: f.donneurId, preneurId: f.preneurId,
+      enchere: Number(f.enchere), realise: Number(f.realise)
+    };
+    game.rounds.push(round);
+    const newState = computeGameState(game.players, game.rounds);
+    await sSet('game:'+game.id, JSON.stringify(game), true);
+    state.form = {cartes:null, atout:null, donneurId:null, preneurId:null, enchere:'', realise:''};
+
+    if(newState.finished){
+      await sDelete('current-game-id');
+      state.allGamesLoaded = false;
+      render();
+    } else {
+      const newlyOut = Object.keys(newState.eliminated).filter(id => !prevState.eliminated[id]);
+      if(newlyOut.length){
+        const names = newlyOut.map(id=>{
+          const p = game.players.find(pp=>pp.id===id);
+          return p.name + ' sort en ' + ordinal(newState.eliminated[id].order) + ' place';
+        });
+        render();
+        showToast('🏆 ' + names.join(' · '));
+      } else {
+        render();
+      }
+    }
+  }
+
+  function undoRound(){
+    if(!state.currentGame || state.currentGame.rounds.length===0) return;
+    if(!confirm('Annuler le dernier tour ?')) return;
+    state.currentGame.rounds.pop();
+    sSet('game:'+state.currentGame.id, JSON.stringify(state.currentGame), true);
+    sSet('current-game-id', state.currentGame.id);
+    state.allGamesLoaded = false;
+    render();
+  }
+
+  async function cancelGame(){
+    if(!state.currentGame) return;
+    if(!confirm('Supprimer cette partie en cours ? Cette action est définitive.')) return;
+    await sDelete('game:'+state.currentGame.id);
+    await sDelete('current-game-id');
+    state.currentGame = null;
+    state.allGamesLoaded = false;
+    render();
+  }
+
+  function newGameFromOver(){
+    state.currentGame = null;
+    render();
+  }
+
+  /* ---------------- render: setup ---------------- */
+  function renderSetup(){
+    const chips = state.setupPlayers.map((n,i)=>
+      `<div class="chip">${escapeHtml(n)}<button data-action="remove-player" data-i="${i}">×</button></div>`
+    ).join('');
+    const sugg = state.suggestions.filter(n => !state.setupPlayers.includes(n)).slice(0,10);
+    const suggHtml = sugg.length ? `
+      <div class="suggest-label">Déjà joué avec</div>
+      <div class="chip-list">${sugg.map(n=>`<button class="suggest-chip" data-action="add-suggested" data-name="${escapeHtml(n)}">+ ${escapeHtml(n)}</button>`).join('')}</div>
+    ` : '';
+    return `
+      <div class="card fadein">
+        <div class="section-title">🃏 Nouvelle partie</div>
+        <p class="hint">Ajoute les joueurs présents à la table. Chacun démarre à 6 points.</p>
+        <div class="name-row">
+          <input type="text" id="newPlayerInput" placeholder="Prénom du joueur" maxlength="20">
+          <button class="btn btn-gold" data-action="add-player">Ajouter</button>
+        </div>
+        ${chips ? `<div class="chip-list">${chips}</div>` : ''}
+        ${suggHtml}
+        <button class="btn btn-gold btn-block" data-action="start-game" ${state.setupPlayers.length<2?'disabled':''}>
+          Démarrer la partie ${state.setupPlayers.length>=2 ? '('+state.setupPlayers.length+' joueurs)' : ''}
+        </button>
+      </div>
+    `;
+  }
+
+  /* ---------------- render: scoreboard ---------------- */
+  function renderScoreboard(game, gs){
+    return `<div class="scoreboard">${game.players.map(p=>{
+      const elim = gs.eliminated[p.id];
+      if(elim){
+        const r = elim.order;
+        const cls = r===1?'r1':r===2?'r2':r===3?'r3':'';
+        return `<div class="pchip"><div class="rankbadge ${cls}">${r<=3?['🥇','🥈','🥉'][r-1]:r+'e'}</div><div class="pname">${escapeHtml(p.name)}</div></div>`;
+      }
+      const sc = gs.scores[p.id];
+      const ang = Math.max(0, Math.min(360, (sc/6)*360));
+      return `<div class="pchip">
+        <div class="dial" style="background:conic-gradient(#D4A24C 0deg ${ang}deg, rgba(255,255,255,.18) ${ang}deg 360deg)"><span>${sc}</span></div>
+        <div class="pname">${escapeHtml(p.name)}</div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+
+  /* ---------------- render: round form ---------------- */
+  function renderRoundForm(game, gs){
+    const activePlayers = game.players.filter(p => gs.activeIds.includes(p.id));
+    const f = state.form;
+    const cartesRow = [1,2,3,4,5].map(n=>
+      `<button class="pill num ${f.cartes===n?'sel':''}" data-action="select-cartes" data-n="${n}">${n}</button>`
+    ).join('');
+    const suitGrid = SUITS.map(s=>
+      `<button class="suitbtn ${f.atout===s.id?'sel':''}" data-action="select-atout" data-id="${s.id}">
+        <span class="sym ${s.cls}">${s.symbol}</span>${s.label}
+      </button>`
+    ).join('');
+    const donneurRow = activePlayers.map(p=>
+      `<button class="pill ${f.donneurId===p.id?'sel':''}" data-action="select-donneur" data-id="${p.id}">${escapeHtml(p.name)}</button>`
+    ).join('');
+    const preneurRow = activePlayers.map(p=>
+      `<button class="pill ${f.preneurId===p.id?'sel':''}" data-action="select-preneur" data-id="${p.id}">${escapeHtml(p.name)}</button>`
+    ).join('');
+
+    const histRows = game.rounds.map((r,idx)=>{
+      const success = Number(r.realise) >= Number(r.enchere);
+      const pname = game.players.find(p=>p.id===r.preneurId);
+      const suit = SUITS.find(s=>s.id===r.atout);
+      return `<div class="round-row">
+        <div>
+          <div class="round-tag">Tour ${idx+1} · <span class="${suit.cls}">${suit.symbol}</span></div>
+          <div class="round-detail">${escapeHtml(pname?pname.name:'?')} a pris ${r.enchere} (réalisé ${r.realise})</div>
+        </div>
+        <div class="round-result ${success?'ok':'ko'}">${success?'Réussi':'Chuté'}</div>
+      </div>`;
+    }).reverse().join('');
+
+    const expandedHist = state.expanded.has('roundlist');
+
+    return `
+      ${renderScoreboard(game, gs)}
+      <div style="display:flex; justify-content:flex-end; margin-bottom:6px;">
+        <button class="btn-danger" data-action="cancel-game" style="font-size:12px;">Supprimer la partie</button>
+      </div>
+      <div class="card fadein">
+        <div class="section-title">Tour n°${game.rounds.length+1}</div>
+
+        <div class="field-label">Cartes distribuées</div>
+        <div class="pillrow">${cartesRow}</div>
+
+        <div class="field-label">Atout</div>
+        <div class="suitgrid">${suitGrid}</div>
+
+        <div class="field-label">Qui distribue ?</div>
+        <div class="pillrow">${donneurRow}</div>
+
+        <div class="field-label">Qui a pris ?</div>
+        <div class="pillrow">${preneurRow}</div>
+
+        <div class="field-label">Enchère (points visés)</div>
+        <div class="num-stepper">
+          <button data-action="step" data-field="enchere" data-delta="-1">−</button>
+          <input type="number" inputmode="numeric" id="enchereInput" value="${f.enchere}" placeholder="50">
+          <button data-action="step" data-field="enchere" data-delta="1">+</button>
+        </div>
+
+        <div class="field-label">Réalisé (points faits)</div>
+        <div class="num-stepper">
+          <button data-action="step" data-field="realise" data-delta="-1">−</button>
+          <input type="number" inputmode="numeric" id="realiseInput" value="${f.realise}" placeholder="0">
+          <button data-action="step" data-field="realise" data-delta="1">+</button>
+        </div>
+
+        <div class="preview-badge" id="previewBadge">${previewText(f)}</div>
+
+        <button class="btn btn-gold btn-block" data-action="validate-round">Valider le tour</button>
+        ${game.rounds.length>0 ? `<div style="text-align:center; margin-top:10px;"><button class="btn-danger" style="font-size:13px;" data-action="undo-round">↩ Annuler le dernier tour</button></div>` : ''}
+      </div>
+
+      ${game.rounds.length>0 ? `
+        <div class="card">
+          <button class="history-toggle" data-action="toggle-roundlist">
+            ${expandedHist?'▾':'▸'} Tours précédents (${game.rounds.length})
+          </button>
+          ${expandedHist ? `<div style="margin-top:8px;">${histRows}</div>` : ''}
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function previewText(f){
+    if(f.enchere==='' || f.realise==='') return "Renseigne l'enchère et le réalisé";
+    const pts = calcPoints(f.enchere);
+    const success = Number(f.realise) >= Number(f.enchere);
+    return (success ? '✅ Contrat réussi — ' : '❌ Contrat chuté — ') + pts + ' point' + (pts>1?'s':'') + ' en jeu';
+  }
+  function previewClass(f){
+    if(f.enchere==='' || f.realise==='') return '';
+    return Number(f.realise) >= Number(f.enchere) ? 'ok' : 'ko';
+  }
+
+  function updatePreviewDom(){
+    const badge = document.getElementById('previewBadge');
+    if(!badge) return;
+    badge.textContent = previewText(state.form);
+    badge.className = 'preview-badge ' + previewClass(state.form);
+  }
+
+  /* ---------------- render: game over ---------------- */
+  function renderGameOver(game, gs){
+    const ranking = gs.ranking;
+    const top3 = ranking.slice(0,3);
+    const rest = ranking.slice(3);
+    const order = [1,0,2].filter(i=>top3[i]); // visual order: 2nd,1st,3rd
+    const podiumHtml = order.map(i=>{
+      const r = top3[i]; if(!r) return '';
+      const h = r.order===1?'h1':r.order===2?'h2':'h3';
+      const medal = r.order===1?'🥇':r.order===2?'🥈':'🥉';
+      return `<div class="podstep"><div class="podname">${escapeHtml(r.name)}</div><div class="podbar ${h}">${medal}</div></div>`;
+    }).join('');
+    const restHtml = rest.map(r=>`<div class="rest-rank"><span>${ordinal(r.order)} — ${escapeHtml(r.name)}</span></div>`).join('');
+    return `
+      <div class="card fadein" style="text-align:center;">
+        <div class="section-title" style="justify-content:center;">🏁 Partie terminée</div>
+        <p class="hint">${fmtDate(game.date)} · ${game.rounds.length} tours joués</p>
+        <div class="podium">${podiumHtml}</div>
+        ${restHtml ? `<div style="margin-bottom:10px;">${restHtml}</div>` : ''}
+        <button class="btn btn-gold btn-block" data-action="new-game-from-over">Nouvelle partie</button>
+        <div style="margin-top:10px;">
+          <button class="btn btn-outline btn-block" data-action="switch-tab" data-tab="stats">Voir les statistiques</button>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ---------------- render: historique ---------------- */
+  function renderHistorique(){
+    if(state.loadingAll) return `<div class="spinner"></div>`;
+    if(!state.allGames.length){
+      return `<div class="empty"><span class="ic">📜</span>Aucune partie enregistrée pour l'instant.</div>`;
+    }
+    const cards = state.allGames.map(g=>{
+      const gs = computeGameState(g.players, g.rounds);
+      const isCurrent = state.currentGame && state.currentGame.id===g.id && !gs.finished;
+      const expanded = state.expanded.has(g.id);
+      const winner = gs.finished ? gs.ranking[0] : null;
+      const detail = expanded ? `
+        <div style="margin-top:10px; border-top:1px solid var(--cream-dim); padding-top:10px;">
+          ${gs.finished ? gs.ranking.map(r=>`<div class="rest-rank"><span>${ordinal(r.order)} — ${escapeHtml(r.name)}</span></div>`).join('') : '<div class="hint">Partie en cours...</div>'}
+          <div style="margin-top:8px; font-size:12px; color:var(--muted);">${g.rounds.length} tours · joueurs : ${g.players.map(p=>escapeHtml(p.name)).join(', ')}</div>
+          ${isCurrent ? `<button class="btn btn-gold btn-block" style="margin-top:10px;" data-action="resume-game">Reprendre cette partie</button>` : ''}
+        </div>
+      ` : '';
+      return `<div class="hcard fadein">
+        <div class="hcard-top" data-action="toggle-history-card" data-id="${g.id}">
+          <div>
+            <div class="hdate">${fmtDate(g.date)}</div>
+            <div class="hmeta">${g.players.map(p=>escapeHtml(p.name)).join(', ')}</div>
+          </div>
+          <div class="hbadge ${isCurrent?'live':''}">${isCurrent ? 'En cours' : (winner ? '🏆 '+winner.name : '—')}</div>
+        </div>
+        ${detail}
+      </div>`;
+    }).join('');
+    return cards;
+  }
+
+  /* ---------------- render: stats ---------------- */
+  function finishedGames(){
+    return state.allGames.filter(g => computeGameState(g.players, g.rounds).finished);
+  }
+
+  function renderStats(){
+    if(state.loadingAll) return `<div class="spinner"></div>`;
+    const fg = finishedGames();
+    const seg = `<div class="segmented">
+      <button class="${state.statsSub==='global'?'active':''}" data-action="stats-sub" data-sub="global">Global</button>
+      <button class="${state.statsSub==='joueur'?'active':''}" data-action="stats-sub" data-sub="joueur">Par joueur</button>
+      <button class="${state.statsSub==='periode'?'active':''}" data-action="stats-sub" data-sub="periode">Par période</button>
+    </div>`;
+    if(!fg.length){
+      return seg + `<div class="empty"><span class="ic">📊</span>Termine une partie pour voir apparaître des statistiques.</div>`;
+    }
+    if(state.statsSub==='global') return seg + renderStatsGlobal(fg);
+    if(state.statsSub==='joueur') return seg + renderStatsPlayer(fg);
+    return seg + renderStatsPeriod(fg);
+  }
+
+  function allPlayerNames(games){
+    const names = new Set();
+    games.forEach(g=>g.players.forEach(p=>names.add(p.name)));
+    return Array.from(names).sort((a,b)=>a.localeCompare(b));
+  }
+
+  function renderStatsGlobal(fg){
+    const totalTours = fg.reduce((s,g)=>s+g.rounds.length,0);
+    const avgTours = (totalTours/fg.length).toFixed(1);
+    const played = {}, wins = {};
+    fg.forEach(g=>{
+      const gs = computeGameState(g.players, g.rounds);
+      g.players.forEach(p=>{ played[p.name]=(played[p.name]||0)+1; });
+      const w = gs.ranking.find(r=>r.order===1);
+      if(w) wins[w.name] = (wins[w.name]||0)+1;
+    });
+    const leaderboard = Object.keys(played).map(name=>({
+      name, played: played[name], wins: wins[name]||0,
+      rate: Math.round((wins[name]||0)/played[name]*100)
+    })).sort((a,b)=> b.wins-a.wins || b.rate-a.rate);
+    return `
+      <div class="bigstat">
+        <div class="box"><div class="n">${fg.length}</div><div class="l">parties jouées</div></div>
+        <div class="box"><div class="n">${totalTours}</div><div class="l">tours au total</div></div>
+        <div class="box"><div class="n">${avgTours}</div><div class="l">tours / partie</div></div>
+      </div>
+      <div class="card">
+        <div class="section-title">🏆 Classement des victoires</div>
+        ${leaderboard.map((l,i)=>`
+          <div class="stat-row">
+            <div class="stat-name">${i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.'} ${escapeHtml(l.name)}</div>
+            <div class="stat-num">${l.wins} <span style="font-size:11px; color:var(--muted); font-family:'Nunito Sans';">(${l.rate}% sur ${l.played})</span></div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderStatsPlayer(fg){
+    const names = allPlayerNames(fg);
+    if(!state.statsPlayer || !names.includes(state.statsPlayer)) state.statsPlayer = names[0];
+    const name = state.statsPlayer;
+    let played=0, wins=0, ranksSum=0, ranksCount=0, toursSum=0, preneurCount=0, preneurSuccess=0, enchereSum=0;
+    fg.forEach(g=>{
+      const p = g.players.find(pp=>pp.name===name);
+      if(!p) return;
+      played++; toursSum += g.rounds.length;
+      const gs = computeGameState(g.players, g.rounds);
+      const r = gs.ranking.find(rr=>rr.id===p.id);
+      if(r){ ranksSum += r.order; ranksCount++; if(r.order===1) wins++; }
+      g.rounds.forEach(rd=>{
+        if(rd.preneurId===p.id){
+          preneurCount++;
+          if(Number(rd.realise)>=Number(rd.enchere)) preneurSuccess++;
+          enchereSum += Number(rd.enchere);
+        }
+      });
+    });
+    const options = names.map(n=>`<option value="${escapeHtml(n)}" ${n===name?'selected':''}>${escapeHtml(n)}</option>`).join('');
+    return `
+      <select class="bigselect" id="statPlayerSelect">${options}</select>
+      <div class="card">
+        <div class="stat-row"><div class="stat-name">🎮 Parties jouées</div><div class="stat-num">${played}</div></div>
+        <div class="stat-row"><div class="stat-name">🏆 Victoires</div><div class="stat-num">${wins} <span style="font-size:11px; color:var(--muted); font-family:'Nunito Sans';">(${played?Math.round(wins/played*100):0}%)</span></div></div>
+        <div class="stat-row"><div class="stat-name">📍 Rang moyen</div><div class="stat-num">${ranksCount?(ranksSum/ranksCount).toFixed(1):'-'}</div></div>
+        <div class="stat-row"><div class="stat-name">🔁 Tours / partie (moy.)</div><div class="stat-num">${played?(toursSum/played).toFixed(1):'-'}</div></div>
+        <div class="stat-row"><div class="stat-name">🃏 Nombre de fois preneur</div><div class="stat-num">${preneurCount}</div></div>
+        <div class="stat-row"><div class="stat-name">✅ Réussite en preneur</div><div class="stat-num">${preneurCount?Math.round(preneurSuccess/preneurCount*100):0}%</div></div>
+        <div class="stat-row"><div class="stat-name">📈 Enchère moyenne</div><div class="stat-num">${preneurCount?Math.round(enchereSum/preneurCount):'-'}</div></div>
+      </div>
+    `;
+  }
+
+  function renderStatsPeriod(fg){
+    const map = {};
+    fg.forEach(g=>{
+      const d = new Date(g.date);
+      const key = state.periodMode==='mois'
+        ? d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')
+        : String(d.getFullYear());
+      map[key] = (map[key]||0)+1;
+    });
+    const entries = Object.entries(map).sort((a,b)=> b[0]<a[0]?-1:1);
+    const max = Math.max(...entries.map(e=>e[1]), 1);
+    const monthNames = ['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'];
+    const labelOf = (key)=>{
+      if(state.periodMode==='mois'){ const [y,m]=key.split('-'); return monthNames[Number(m)-1]+' '+y; }
+      return key;
+    };
+    return `
+      <div class="segmented" style="margin-bottom:14px;">
+        <button class="${state.periodMode==='mois'?'active':''}" data-action="period-mode" data-mode="mois">Mensuel</button>
+        <button class="${state.periodMode==='année'?'active':''}" data-action="period-mode" data-mode="année">Annuel</button>
+      </div>
+      <div class="card">
+        <div class="section-title">📅 Parties jouées</div>
+        ${entries.map(([key,count])=>`
+          <div class="barrow">
+            <div class="lbl"><span>${labelOf(key)}</span><span>${count}</span></div>
+            <div class="barwrap"><div class="barfill" style="width:${(count/max*100)}%;"></div></div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  /* ---------------- main render ---------------- */
+  function render(){
+    let content = '';
+    if(state.tab==='jouer'){
+      if(!state.currentGame){
+        content = renderSetup();
+      } else {
+        const gs = computeGameState(state.currentGame.players, state.currentGame.rounds);
+        content = gs.finished ? renderGameOver(state.currentGame, gs) : renderRoundForm(state.currentGame, gs);
+      }
+    } else if(state.tab==='historique'){
+      content = renderHistorique();
+    } else if(state.tab==='stats'){
+      content = renderStats();
+    }
+
+    const toastHtml = state.toast ? `<div class="toast">${state.toast}</div>` : '';
+
+    document.getElementById('app').innerHTML = `
+      ${toastHtml}
+      <div class="topbar">
+        <div class="logo"><span class="suit">♠</span>Belotons!</div>
+      </div>
+      <main>${content}</main>
+      <div class="bottomnav">
+        <button class="navbtn ${state.tab==='jouer'?'active':''}" data-action="switch-tab" data-tab="jouer"><span class="ic">♠</span>Jouer</button>
+        <button class="navbtn ${state.tab==='historique'?'active':''}" data-action="switch-tab" data-tab="historique"><span class="ic">🕓</span>Historique</button>
+        <button class="navbtn ${state.tab==='stats'?'active':''}" data-action="switch-tab" data-tab="stats"><span class="ic">📊</span>Stats</button>
+      </div>
+    `;
+
+    // restore focus for player name input
+    const npi = document.getElementById('newPlayerInput');
+    if(npi){
+      npi.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); addPlayerFromInput(); } });
+    }
+    const ei = document.getElementById('enchereInput');
+    if(ei){
+      ei.addEventListener('input', e=>{ state.form.enchere = e.target.value; updatePreviewDom(); });
+    }
+    const ri = document.getElementById('realiseInput');
+    if(ri){
+      ri.addEventListener('input', e=>{ state.form.realise = e.target.value; updatePreviewDom(); });
+    }
+    const sps = document.getElementById('statPlayerSelect');
+    if(sps){
+      sps.addEventListener('change', e=>{ state.statsPlayer = e.target.value; render(); });
+    }
+  }
+
+  function addPlayerFromInput(){
+    const input = document.getElementById('newPlayerInput');
+    if(!input) return;
+    const name = input.value.trim();
+    if(!name) return;
+    if(state.setupPlayers.some(n=>n.toLowerCase()===name.toLowerCase())) { input.value=''; return; }
+    state.setupPlayers.push(name);
+    render();
+    setTimeout(()=>{ const i2 = document.getElementById('newPlayerInput'); if(i2) i2.focus(); }, 0);
+  }
+
+  /* ---------------- event delegation ---------------- */
+  document.getElementById('app').addEventListener('click', function(e){
+    const el = e.target.closest('[data-action]');
+    if(!el) return;
+    const action = el.dataset.action;
+
+    if(action==='add-player') return addPlayerFromInput();
+    if(action==='add-suggested'){
+      const name = el.dataset.name;
+      if(!state.setupPlayers.includes(name)) state.setupPlayers.push(name);
+      return render();
+    }
+    if(action==='remove-player'){
+      state.setupPlayers.splice(Number(el.dataset.i),1);
+      return render();
+    }
+    if(action==='start-game') return startGame();
+    if(action==='select-cartes'){ state.form.cartes = Number(el.dataset.n); return render(); }
+    if(action==='select-atout'){ state.form.atout = el.dataset.id; return render(); }
+    if(action==='select-donneur'){ state.form.donneurId = el.dataset.id; return render(); }
+    if(action==='select-preneur'){ state.form.preneurId = el.dataset.id; return render(); }
+    if(action==='step'){
+      const field = el.dataset.field; const delta = Number(el.dataset.delta);
+      const cur = state.form[field]==='' ? 0 : Number(state.form[field]);
+      state.form[field] = String(Math.max(0, cur+delta));
+      // Update only the input + preview, no full re-render to preserve scroll
+      const inp = document.getElementById(field+'Input');
+      if(inp) inp.value = state.form[field];
+      updatePreviewDom();
+      return;
+    }
+    if(action==='validate-round') return validateRound();
+    if(action==='undo-round') return undoRound();
+    if(action==='cancel-game') return cancelGame();
+    if(action==='new-game-from-over') return newGameFromOver();
+    if(action==='toggle-roundlist'){
+      if(state.expanded.has('roundlist')) state.expanded.delete('roundlist'); else state.expanded.add('roundlist');
+      return render();
+    }
+    if(action==='toggle-history-card'){
+      const id = el.dataset.id;
+      if(state.expanded.has(id)) state.expanded.delete(id); else state.expanded.add(id);
+      return render();
+    }
+    if(action==='resume-game'){
+      state.tab='jouer'; return render();
+    }
+    if(action==='stats-sub'){ state.statsSub = el.dataset.sub; return render(); }
+    if(action==='period-mode'){ state.periodMode = el.dataset.mode; return render(); }
+    if(action==='switch-tab'){
+      state.tab = el.dataset.tab;
+      if((state.tab==='historique' || state.tab==='stats')) loadAllGames(true).then(()=>{});
+      return render();
+    }
+  });
+
+  try{ initApp(); } catch(e){ console.error('initApp error', e); state.tab='jouer'; render(); }
+})();
+</script>
+</body>
+</html>
